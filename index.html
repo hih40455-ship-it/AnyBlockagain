@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AnyBlock — Crie e jogue mundos feitos de blocos</title>
+
+  <!-- Conexão com o seu manifest.json e ícones -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#3d3df5">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #0a1030;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: #111947;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #1e2a6e;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .logo-area img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+    }
+
+    .btn-install {
+      background-color: #3d3df5;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none; /* Aparece automaticamente quando o navegador libera a instalação */
+    }
+
+    .btn-install:hover {
+      background-color: #5252ff;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1000px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    .banner {
+      background: linear-gradient(135deg, #3d3df5, #1e2299);
+      padding: 28px 24px;
+      border-radius: 16px;
+      margin-bottom: 28px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .banner h1 {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+
+    .banner p {
+      color: #d6dcff;
+      font-size: 1rem;
+      margin-bottom: 18px;
+    }
+
+    .btn-create {
+      background-color: #ffffff;
+      color: #0a1030;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      margin-bottom: 16px;
+      color: #e0e5ff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background-color: #131c4e;
+      border: 1px solid #243282;
+      border-radius: 14px;
+      overflow: hidden;
+      transition: transform 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+    }
+
+    .card-thumb {
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      font-weight: bold;
+    }
+
+    .card-body {
+      padding: 14px;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .card-author {
+      font-size: 0.85rem;
+      color: #9aa6e8;
+      margin-bottom: 12px;
+    }
+
+    .btn-play {
+      width: 100%;
+      background-color: #3d3df5;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-play:hover {
+      background-color: #5252ff;
+    }
+
+    /* Tela simples de jogo ao clicar em Jogar */
+    #game-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 25, 0.92);
+      z-index: 100;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    #game-modal h3 {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+    }
+
+    .btn-close {
+      margin-top: 20px;
+      background: #ff4757;
+      color: white;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-area">
+      <img src="/icons/icon-192.png" alt="Logo AnyBlock">
+      <span>AnyBlock</span>
+    </div>
+    <button id="installBtn" class="btn-install">📲 Instalar App</button>
+  </header>
+
+  <main>
+    <section class="banner">
+      <h1>Bem-vindo ao AnyBlock</h1>
+      <p>Crie e jogue mundos feitos de blocos direto no seu navegador ou aplicativo.</p>
+      <button class="btn-create" onclick="abrirJogo('Editor de Mundos')">+ Criar Novo Mundo</button>
+    </section>
+
+    <h2>Mundos em Destaque</h2>
+    <section class="grid">
+      <div class="card">
+        <div class="card-thumb" style="background: #273c75;">🏰</div>
+        <div class="card-body">
+          <div class="card-title">Parkour dos Blocos</div>
+          <div class="card-author">Por @Admin</div>
+          <button class="btn-play" onclick="abrirJogo('Parkour dos Blocos')">▶ Jogar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-thumb" style="background: #192a56;">🌋</div>
+        <div class="card-body">
+          <div class="card-title">Sobrevivência na Lava</div>
+          <div class="card-author">Por @BuilderBR</div>
+          <button class="btn-play" onclick="abrirJogo('Sobrevivência na Lava')">▶ Jogar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-thumb" style="background: #40739e;">🏙️</div>
+        <div class="card-body">
+          <div class="card-title">Cidade Livre RP</div>
+          <div class="card-author">Por @AnyCreator</div>
+          <button class="btn-play" onclick="abrirJogo('Cidade Livre RP')">▶ Jogar</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="game-modal">
+    <h3 id="modal-title">Carregando mundo...</h3>
+    <p style="color: #aeb8f5;">Conectando ao servidor do AnyBlock...</p>
+    <button class="btn-close" onclick="fecharJogo()">Sair do Mundo</button>
+  </div>
+
+  <script>
+    // 1. Ativa o seu arquivo sw.js
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(() => console.log('Service Worker registrado!'))
+          .catch((err) => console.log('Erro no SW:', err));
+      });
+    }
+
+    // 2. Faz o botão "Instalar App" aparecer no celular/PC
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'block';
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.style.display = 'none';
+      }
+    });
+
+    // 3. Funções dos botões
+    function abrirJogo(nome) {
+      document.getElementById('modal-title').innerText = 'Entrando em: ' + nome;
+      document.getElementById('game-modal').style.display = 'flex';
+    }
+
+    function fecharJogo() {
+      document.getElementById('game-modal').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
